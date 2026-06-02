@@ -11,12 +11,26 @@ let mask = null;
 // ----------------------
 let gestureModel = null;
 
+// location where the TFJS model files should live.  Put both the .json
+// and corresponding *.bin shards in this folder.  Because the files are in
+// the project root we can just use the filename directly.  If you later
+// move them to a sub‑folder, update this constant accordingly.
+const MODEL_PATH = "gesture-model.json";
+
 async function loadGestureModel() {
   try {
-    gestureModel = await tf.loadLayersModel("gesture-model.json");
-    console.log("Gesture model loaded");
+    gestureModel = await tf.loadLayersModel(MODEL_PATH);
+    console.log("Gesture model loaded from", MODEL_PATH);
   } catch (e) {
     console.error("Failed to load gesture model:", e);
+    // show the error div so the user isn't staring at 0% forever
+    const errEl = document.getElementById("error");
+    if (errEl) {
+      errEl.textContent =
+        `Could not load gesture model (${MODEL_PATH}). ` +
+        "Check the console and network tab.";
+      errEl.classList.remove("hidden");
+    }
   }
 }
 
@@ -37,8 +51,18 @@ function normalizeHand(lm) {
   return out;
 }
 
-//change the threshold number to your preferance! 
-function predictGesture(right, left, threshold = 0.999) {
+// adjustable probability threshold for triggering the clones.  start at
+// 95% and allow the slider to modify the value.  the live threshold is kept
+// in `currentThreshold` so the UI control below can adjust it.
+let currentThreshold = 0.95; // 95%
+
+// the constant is only used before the DOM is ready; predictGesture reads
+// from `currentThreshold` so it always uses the latest value.
+const GESTURE_THRESHOLD = currentThreshold;
+
+// change the threshold number to your preference; the third argument is
+// optional since the function defaults to `currentThreshold`.
+function predictGesture(right, left, threshold = currentThreshold) {
   if (!gestureModel || !right || !left) return false;
 
   const input = tf.tensor2d([
@@ -50,10 +74,27 @@ function predictGesture(right, left, threshold = 0.999) {
   const confidenceEl = document.querySelector(".confidence");
   if (confidenceEl) confidenceEl.textContent = (prob * 100).toFixed(1) + "%";
 
+  // log every prediction for debugging purposes
+  console.log("gesture prob", prob.toFixed(3), "threshold", threshold);
+
   return prob > threshold;
 }
 
 loadGestureModel();
+
+// --- threshold slider hookup ------------------------------------------------
+window.addEventListener("DOMContentLoaded", () => {
+  const slider = document.getElementById("thresholdSlider");
+  const valEl = document.getElementById("thresholdValue");
+  if (slider && valEl) {
+    slider.value = currentThreshold;
+    valEl.textContent = (currentThreshold * 100).toFixed(0) + "%";
+    slider.addEventListener("input", (e) => {
+      currentThreshold = parseFloat(e.target.value);
+      valEl.textContent = (currentThreshold * 100).toFixed(0) + "%";
+    });
+  }
+});
 
 // ----------------------
 // Custom clones

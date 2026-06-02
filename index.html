@@ -16,6 +16,13 @@
         <div class="confidence">0%</div>
       </div>
 
+      <!-- threshold control -->
+      <div id="threshold-container" class="confidence-container">
+        <label for="thresholdSlider" class="confidence-text">Threshold:</label>
+        <input type="range" id="thresholdSlider" min="0" max="1" step="0.01" value="0.95" />
+        <span id="thresholdValue">95%</span>
+      </div>
+
       <div id="error" class="error hidden"></div>
 
       <div class="video-container">

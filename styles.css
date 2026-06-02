@@ -113,3 +113,14 @@ h1 {
 .hidden {
   display: none;
 }
+
+/* slider styling reused from confidence container */
+#threshold-container {
+  color: white;
+  text-align: center;
+  margin-top: 0.5rem;
+}
+#thresholdSlider {
+  vertical-align: middle;
+  margin: 0 0.5rem;
+}
