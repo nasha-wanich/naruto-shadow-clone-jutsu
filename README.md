@@ -62,7 +62,7 @@ A browser-based app that uses your webcam, hand tracking, and a custom-trained g
 In `script.js` you can tweak:
 
 - **Clone positions, sizes, and delay times** in the `customClones` array
-- **Confidence threshold** in the `predictGesture` function (default: `0.999`)
+- **Confidence threshold** in the `predictGesture` function (default: `0.95`, adjustable with the slider on the main page)
 
 In `trainer.js` you can tweak the model topology and training process. The current implementation was sufficient for my purposes but the model can definitely be optimized. 
 
